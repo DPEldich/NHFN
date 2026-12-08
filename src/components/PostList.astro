@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { postsPath } from '../lib/paths';
+import { postDate } from '../lib/posts';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  heading?: 'h2' | 'h3';
+}
+
+const { posts, heading: Heading = 'h3' } = Astro.props;
+---
+
+{posts.length ? (
+  <ul class="post-list">
+    {posts.map(({ id, data }) => (
+      <li>
+        <a class="post-row" href={`${postsPath}${id}/`}>
+          <time datetime={data.date}>{postDate.format(new Date(data.date))}</time>
+          <div class="post-summary">
+            <Heading>{data.title}{data.draft && <span class="draft-label">Bản nháp</span>}</Heading>
+            <p>{data.description}</p>
+          </div>
+          <span class="post-row-icon" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : <p class="empty-state">Chưa có bài viết nào.</p>}

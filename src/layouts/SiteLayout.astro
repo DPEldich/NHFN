@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '../styles/site.css';
+import { homePath, postsPath } from '../lib/paths';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: 'home' | 'posts';
+  robots?: string;
+}
+
+const {
+  title,
+  description = 'Blog cá nhân của nhfnphnn về những điều học được và muốn ghi lại.',
+  active,
+  robots,
+} = Astro.props;
+const pageTitle = title ? `${title} · nhfnphnn` : 'nhfnphnn · Blog cá nhân';
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    {canonical && <link rel="canonical" href={canonical.href} />}
+    <meta name="theme-color" content="#f7f5ef" />
+  </head>
+  <body>
+    <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
+    <header class="site-header shell">
+      <a class="wordmark" href={homePath} aria-label="nhfnphnn, trang chủ">
+        <span class="wordmark-mark" aria-hidden="true">n.</span>
+        nhfnphnn
+      </a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a href={homePath} aria-current={active === 'home' ? 'page' : undefined}>Trang chủ</a>
+        <a href={postsPath} aria-current={active === 'posts' ? 'page' : undefined}>Bài viết</a>
+      </nav>
+    </header>
+    <main id="noi-dung" class="shell">
+      <slot />
+    </main>
+    <footer class="site-footer shell">
+      <p>© nhfnphnn</p>
+      <a href="https://github.com/DPEldich/NHFN">Mã nguồn trên GitHub</a>
+    </footer>
+  </body>
+</html>

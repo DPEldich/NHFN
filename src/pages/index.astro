@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PostList from '../components/PostList.astro';
+import { postsPath } from '../lib/paths';
+import { getPosts } from '../lib/posts';
+import forest from '../assets/rung-thong.jpg';
+
+const recentPosts = (await getPosts()).slice(0, 3);
+---
+
+<SiteLayout active="home">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Blog cá nhân</p>
+      <h1 id="hero-title">Ghi chép của <em>nhfnphnn.</em></h1>
+      <p class="hero-intro">Một góc nhỏ để ghi lại những điều mình học được và những ý tưởng mình muốn thử.</p>
+      <a class="hero-link" href={postsPath}>Đọc bài viết <span aria-hidden="true">↗</span></a>
+    </div>
+    <figure class="hero-photo">
+      <Image src={forest} alt="Những triền đồi thông trong sương sớm" width={840} priority />
+      <figcaption>Rừng thông trong sương <span>Ảnh minh họa</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="recent-posts" aria-labelledby="recent-posts-title">
+    <div class="section-heading">
+      <h2 id="recent-posts-title">Bài mới nhất</h2>
+      <a href={postsPath}>Tất cả bài viết</a>
+    </div>
+    <PostList posts={recentPosts} />
+  </section>
+</SiteLayout>
