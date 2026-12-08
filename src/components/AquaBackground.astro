@@ -1,0 +1,23 @@
+---
+import aquaSplash from '../assets/aqua-splash.webp';
+
+interface Props {
+  animated?: boolean;
+}
+
+const { animated = false } = Astro.props;
+---
+
+<div class="aqua-backdrop" data-aqua-backdrop aria-hidden="true">
+  <img
+    class="aqua-image"
+    src={aquaSplash.src}
+    width={aquaSplash.width}
+    height={aquaSplash.height}
+    alt=""
+    decoding="async"
+    fetchpriority="high"
+    data-aqua-image
+  />
+  {animated && <canvas class="aqua-canvas" data-aqua-canvas />}
+</div>

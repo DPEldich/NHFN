@@ -5,6 +5,7 @@ import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '../styles/site.css';
+import AquaBackground from '../components/AquaBackground.astro';
 import { homePath, postsPath } from '../lib/paths';
 
 interface Props {
@@ -20,6 +21,7 @@ const {
   active,
   robots,
 } = Astro.props;
+const isHome = active === 'home';
 const pageTitle = title ? `${title} · nhfnphnn` : 'nhfnphnn · Blog cá nhân';
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 ---
@@ -33,26 +35,62 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
     {canonical && <link rel="canonical" href={canonical.href} />}
-    <meta name="theme-color" content="#f7f5ef" />
+    <meta name="theme-color" content="#072c39" />
   </head>
-  <body>
+  <body class={isHome ? 'page-home' : 'page-surface'}>
+    <AquaBackground animated={isHome} />
     <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
-    <header class="site-header shell">
-      <a class="wordmark" href={homePath} aria-label="nhfnphnn, trang chủ">
-        <span class="wordmark-mark" aria-hidden="true">n.</span>
-        nhfnphnn
-      </a>
-      <nav class="site-nav" aria-label="Điều hướng chính">
-        <a href={homePath} aria-current={active === 'home' ? 'page' : undefined}>Trang chủ</a>
-        <a href={postsPath} aria-current={active === 'posts' ? 'page' : undefined}>Bài viết</a>
-      </nav>
+    <header class="site-header">
+      <div class="site-header-inner shell">
+        <a class="wordmark" href={homePath} aria-label="nhfnphnn, trang chủ">
+          <span class="wordmark-mark" aria-hidden="true">n.</span>
+          nhfnphnn
+        </a>
+        <nav class="site-nav" aria-label="Điều hướng chính">
+          <a href={homePath} aria-current={active === 'home' ? 'page' : undefined}>Trang chủ</a>
+          <a href={postsPath} aria-current={active === 'posts' ? 'page' : undefined}>Bài viết</a>
+        </nav>
+      </div>
     </header>
-    <main id="noi-dung" class="shell">
-      <slot />
+    <main id="noi-dung" class="site-main">
+      {isHome ? (
+        <slot />
+      ) : (
+        <div class="reading-surface shell">
+          <slot />
+        </div>
+      )}
     </main>
-    <footer class="site-footer shell">
-      <p>© nhfnphnn</p>
-      <a href="https://github.com/DPEldich/NHFN">Mã nguồn trên GitHub</a>
+    <footer class="site-footer">
+      <div class="site-footer-inner shell">
+        <p>© nhfnphnn</p>
+        <div class="footer-links">
+          <a href="https://www.facebook.com/profile.php?id=61559300472716" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M10.44 21.88A10 10 0 1 1 13.56 21.88V14.89h2.33l.44-2.89h-2.77v-1.88c0-.79.39-1.56 1.63-1.56h1.26V6.1q-1.12-.2-2.25-.2c-2.29 0-3.76 1.39-3.76 3.9v2.2H7.89v2.89h2.55Z"
+              />
+            </svg>
+          </a>
+          <a href="https://github.com/DPEldich" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 2A10 10 0 0 0 8.84 21.49c.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+              />
+            </svg>
+          </a>
+          <a href="https://www.youtube.com/@nhfnphnn" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M22.06 6.91a2.64 2.64 0 0 0-1.86-1.87C18.57 4.6 12 4.6 12 4.6s-6.57 0-8.2.44a2.64 2.64 0 0 0-1.86 1.87C1.5 8.56 1.5 12 1.5 12s0 3.44.44 5.09a2.64 2.64 0 0 0 1.86 1.87c1.63.44 8.2.44 8.2.44s6.57 0 8.2-.44a2.64 2.64 0 0 0 1.86-1.87c.44-1.65.44-5.09.44-5.09s0-3.44-.44-5.09ZM9.85 8.88 15.34 12l-5.49 3.12Z"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
     </footer>
   </body>
 </html>
