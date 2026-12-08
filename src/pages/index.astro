@@ -1,17 +1,13 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import PostList from '../components/PostList.astro';
 import { postsPath } from '../lib/paths';
-import { getPosts } from '../lib/posts';
-
-const recentPosts = (await getPosts()).slice(0, 3);
 ---
 
 <SiteLayout active="home">
-  <section class="hero" aria-labelledby="hero-title" data-aqua-hero>
-    <div class="hero-inner shell">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="shell">
       <div class="hero-copy">
-        <div class="hero-reveal hero-reveal-1">
+        <div class="hero-reveal">
           <p class="eyebrow">Blog cá nhân</p>
           <h1 id="hero-title">Ghi chép của <em>nhfnphnn.</em></h1>
         </div>
@@ -22,33 +18,7 @@ const recentPosts = (await getPosts()).slice(0, 3);
           <a class="hero-link" href={postsPath}>Đọc bài viết <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <button
-        type="button"
-        class="water-toggle"
-        data-aqua-toggle
-        data-state="paused"
-        aria-pressed="false"
-        title="Bật chuyển động nước"
-        hidden
-      >
-        <svg class="water-toggle-icon icon-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-          <rect x="3" y="2.5" width="3.5" height="11" rx="1" fill="currentColor" />
-          <rect x="9.5" y="2.5" width="3.5" height="11" rx="1" fill="currentColor" />
-        </svg>
-        <svg class="water-toggle-icon icon-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-          <path d="M4.2 2.6a.8.8 0 0 1 1.22-.68l7.9 4.85a.8.8 0 0 1 0 1.36l-7.9 4.85a.8.8 0 0 1-1.22-.68Z" fill="currentColor" />
-        </svg>
-        <span>Chuyển động nước</span>
-      </button>
     </div>
-  </section>
-
-  <section class="recent-posts reading-surface shell" aria-labelledby="recent-posts-title">
-    <div class="section-heading">
-      <h2 id="recent-posts-title">Bài mới nhất</h2>
-      <a href={postsPath}>Tất cả bài viết</a>
-    </div>
-    <PostList posts={recentPosts} />
   </section>
 
   <script>

@@ -1,4 +1,5 @@
 const MAX_DPR = 2;
+const WATER_SPEED = 1.3;
 
 const VERTEX_SHADER = `
 attribute vec2 aPos;
@@ -63,7 +64,7 @@ void main() {
   float edgeMask = edge.x * edge.y;
   float surfaceMask = mix(0.68, 1.15, 1.0 - smoothstep(0.08, 0.85, baseUv.y));
 
-  vec2 refractOffset = grad * (0.0032 * uStrength * edgeMask * surfaceMask);
+  vec2 refractOffset = grad * (0.0054 * uStrength * edgeMask * surfaceMask);
   refractOffset.x /= imgAspect;
 
   vec2 uvR = clamp(baseUv + refractOffset * 1.08, 0.0, 1.0);
@@ -278,28 +279,16 @@ export function initWaterMotion(): void {
   if (!backdrop || !image || !canvas || canvas.dataset.aquaInit === '1') return;
   canvas.dataset.aquaInit = '1';
 
-  const hero = document.querySelector<HTMLElement>('[data-aqua-hero]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-aqua-toggle]');
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let res: GlResources | null = null;
   let ready = false;
   let contextLost = false;
-  let heroVisible = true;
-  let playing = !motionQuery.matches;
-  let manualState: 'playing' | 'paused' | null = null;
   let rafId: number | null = null;
   let elapsed = 0;
   let strength = 0;
   let lastTimestamp = 0;
   let focal: [number, number] = readFocal(backdrop);
-
-  const syncToggle = (): void => {
-    if (!toggle) return;
-    toggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    toggle.dataset.state = playing ? 'playing' : 'paused';
-    toggle.title = playing ? 'Tạm dừng chuyển động nước' : 'Bật chuyển động nước';
-  };
 
   const stopLoop = (): void => {
     if (rafId !== null) {
@@ -310,7 +299,7 @@ export function initWaterMotion(): void {
   };
 
   const shouldRun = (): boolean =>
-    ready && !contextLost && playing && heroVisible && !document.hidden;
+    ready && !motionQuery.matches && !document.hidden;
 
   const resize = (): boolean => {
     if (!res) return false;
@@ -347,7 +336,7 @@ export function initWaterMotion(): void {
 
     if (lastTimestamp > 0) {
       const dt = Math.min(Math.max((now - lastTimestamp) / 1000, 0), 0.1);
-      elapsed += dt;
+      elapsed += dt * WATER_SPEED;
       if (strength < 1) {
         strength = Math.min(1, strength + dt * 0.85);
       }
@@ -379,7 +368,6 @@ export function initWaterMotion(): void {
     ready = false;
     stopLoop();
     canvas.classList.remove('is-ready');
-    if (toggle) toggle.hidden = true;
   };
 
   const startGl = (): boolean => {
@@ -393,29 +381,32 @@ export function initWaterMotion(): void {
     }
 
     ready = true;
-    contextLost = false;
-    canvas.classList.add('is-ready');
-    syncToggle();
-    if (toggle) toggle.hidden = false;
-    syncLoop();
     return true;
   };
 
   const onResize = (): void => {
-    if (!ready || contextLost) return;
+    if (!ready || motionQuery.matches) return;
     if (!resize()) return;
     if (!drawFrame()) {
       handleUnavailable();
     }
   };
 
-  const onVisibilityChange = (): void => {
-    syncLoop();
-    if (!document.hidden && ready && !contextLost && rafId === null) {
-      if (!drawFrame()) {
-        handleUnavailable();
-      }
+  const syncMotionPreference = (): void => {
+    if (motionQuery.matches) {
+      stopLoop();
+      canvas.classList.remove('is-ready');
+      return;
     }
+
+    if (contextLost || !image.complete || !image.naturalWidth) return;
+    if (ready) {
+      onResize();
+    } else if (!startGl()) {
+      handleUnavailable();
+    }
+    canvas.classList.toggle('is-ready', ready);
+    syncLoop();
   };
 
   canvas.addEventListener('webglcontextlost', (event) => {
@@ -426,44 +417,12 @@ export function initWaterMotion(): void {
   });
 
   canvas.addEventListener('webglcontextrestored', () => {
-    if (!startGl()) {
-      handleUnavailable();
-    }
+    contextLost = false;
+    syncMotionPreference();
   });
 
-  toggle?.addEventListener('click', () => {
-    if (!ready || contextLost) return;
-    playing = !playing;
-    manualState = playing ? 'playing' : 'paused';
-    syncToggle();
-    syncLoop();
-  });
-
-  motionQuery.addEventListener('change', (event) => {
-    if (event.matches) {
-      playing = false;
-      manualState = null;
-    } else if (manualState !== 'paused') {
-      playing = true;
-    }
-    syncToggle();
-    syncLoop();
-  });
-
-  document.addEventListener('visibilitychange', onVisibilityChange);
-
-  if (hero && typeof IntersectionObserver === 'function') {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[entries.length - 1];
-        if (!entry) return;
-        heroVisible = entry.isIntersecting;
-        syncLoop();
-      },
-      { threshold: 0 },
-    );
-    observer.observe(hero);
-  }
+  motionQuery.addEventListener('change', syncMotionPreference);
+  document.addEventListener('visibilitychange', syncLoop);
 
   if (typeof ResizeObserver === 'function') {
     const resizeObserver = new ResizeObserver(onResize);
@@ -472,9 +431,6 @@ export function initWaterMotion(): void {
   window.addEventListener('resize', onResize, { passive: true });
 
   void waitForImage(image).then((loaded) => {
-    if (!loaded || contextLost) return;
-    if (!startGl()) {
-      handleUnavailable();
-    }
+    if (loaded) syncMotionPreference();
   });
 }

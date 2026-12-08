@@ -13,6 +13,7 @@ interface Props {
   description?: string;
   active?: 'home' | 'posts';
   robots?: string;
+  glassSurface?: boolean;
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   description = 'Blog cá nhân của nhfnphnn về những điều học được và muốn ghi lại.',
   active,
   robots,
+  glassSurface = false,
 } = Astro.props;
 const isHome = active === 'home';
 const pageTitle = title ? `${title} · nhfnphnn` : 'nhfnphnn · Blog cá nhân';
@@ -37,15 +39,12 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
     {canonical && <link rel="canonical" href={canonical.href} />}
     <meta name="theme-color" content="#072c39" />
   </head>
-  <body class={isHome ? 'page-home' : 'page-surface'}>
+  <body class:list={[isHome ? 'page-home' : 'page-surface', { 'page-glass': glassSurface }]}>
     <AquaBackground animated={isHome} />
     <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
     <header class="site-header">
       <div class="site-header-inner shell">
-        <a class="wordmark" href={homePath} aria-label="nhfnphnn, trang chủ">
-          <span class="wordmark-mark" aria-hidden="true">n.</span>
-          nhfnphnn
-        </a>
+        <a class="wordmark" href={homePath} aria-label="nhfnphnn, trang chủ">nhfnphnn</a>
         <nav class="site-nav" aria-label="Điều hướng chính">
           <a href={homePath} aria-current={active === 'home' ? 'page' : undefined}>Trang chủ</a>
           <a href={postsPath} aria-current={active === 'posts' ? 'page' : undefined}>Bài viết</a>
@@ -56,7 +55,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
       {isHome ? (
         <slot />
       ) : (
-        <div class="reading-surface shell">
+        <div class:list={['reading-surface', { 'reading-surface--glass': glassSurface }]}>
           <slot />
         </div>
       )}

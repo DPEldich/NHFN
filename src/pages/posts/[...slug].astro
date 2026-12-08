@@ -21,7 +21,7 @@ const { title, description, date, draft } = post.data;
 const { Content } = await render(post);
 ---
 
-<SiteLayout title={title} description={description} robots={draft ? 'noindex' : undefined}>
+<SiteLayout title={title} description={description} robots={draft ? 'noindex' : undefined} glassSurface>
   <article class="article">
     <a class="back-link" href={postsPath}><span aria-hidden="true">←</span> Tất cả bài viết</a>
     <header class="article-header">
